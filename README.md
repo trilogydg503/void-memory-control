@@ -8,12 +8,12 @@ A Windows 11 desktop **RAM observatory**: live, honest memory metrics, clear pro
 
 | | |
 |---|---|
-| Phase | **2: explainable insights.** All planned features are built (`docs/adr/0002-phase2-insights.md`); the v0.2.0 ship gate is next. Released: **v0.1.0, Claude Approved ✔ 2026-11-23** (Phase 1) |
+| Phase | **2: explainable insights.** All planned features are built (`docs/adr/0002-phase2-insights.md`); v0.2.0 is a release candidate, **not approved yet**: the offline launch check (BUG-012) and the operator's on-screen checks are pending. Released: **v0.1.0, Claude Approved ✔ 2026-11-23** (Phase 1) |
 | Date | 2026-12-24 |
-| Last build | `.\scripts\Test-Vmc.ps1 -SkipDesktop` → Debug and Release PASS, 0 warnings, 0 errors each, on Windows 11 x64 build 26300 |
-| Last tests | Same run: 378 passed, 0 failed, 0 skipped per configuration; read-only source audit and memory comparison PASS. The desktop smoke was skipped because only assembly metadata, docs and a publishing script changed. The publish check blocked every item of planted personal data in a throwaway clone. The last desktop smoke, 90 s soak and offline Sandbox run passed on 2026-11-25. Full history: Commit Ledger in `Bug Tracker.md` |
+| Last build | `.\scripts\Test-Vmc.ps1` → Debug and Release PASS, 0 warnings, 0 errors each, on Windows 11 x64 build 26300 |
+| Last tests | 378 passed, 0 failed, 0 skipped per configuration; source audit, memory comparison and desktop smoke PASS. 600 s soak PASS: private bytes 162–175 MiB, level at about 170.5 MiB for the last 3 minutes; handles 2,093 → 2,022. `.\scripts\Test-VmcSandbox.ps1` **FAIL**: Windows blocked the unsigned exe (BUG-012). Full history: Commit Ledger in `Bug Tracker.md` |
 | What works now | Live physical RAM and commit timelines, commit capacity cards, Cached/Standby/Modified/Free cards, process table with filter, sort, details and a private-bytes trend, Insights panel (sustained high commit, low available memory, rapid process growth, normal cache use), opt-in CSV/JSON export, opt-in Start with Windows, Copy summary, 1/2/5 s RAM interval, manual refresh. Runs as a standard user |
-| Open bugs | None open. Deferred: BUG-008 (one unexplained smoke-test failure, not reproduced) and BUG-009 (an antivirus can quarantine unsigned builds when Start with Windows changes) |
+| Open bugs | BUG-012: Smart App Control can block unsigned builds. Deferred: BUG-008 (one unexplained smoke-test failure, not reproduced) and BUG-009 (an antivirus can quarantine unsigned builds when Start with Windows changes) |
 | Process safety | Query-only. There is no code that closes, trims or changes a process |
 
 2026-11-21: The overview plots **Commit utilization** below the physical RAM chart. Both charts read the same session history. The commit chart uses each sample’s own limit on a fixed 0–100% scale. Missing or inconsistent commit samples leave gaps. Interval changes and minimize/restore split the traces.
@@ -85,7 +85,8 @@ Each insight shows its evidence: duration, reading count, start time, and latest
 - The shortcut starts the copy of VMC you turned it on from. If you later run a different build or move the folder, the status says the shortcut points at another location; uncheck and check again to repoint it.
 - VMC never changes a different file that happens to use that name.
 - Turn the option off before deleting a copy of VMC.
-- Builds are unsigned. Some antivirus products treat an unsigned program changing a Startup-folder shortcut as suspicious. One product quarantined VMC's exe when the option was changed (BUG-009). If that happens, restore the file and add an exclusion for VMC's folder only if you trust your copy, or leave the option off.
+- Builds are unsigned. Where Windows **Smart App Control** is on, it can block VMC from starting (BUG-012). Do not turn that protection off just for VMC.
+- Some antivirus products treat an unsigned program changing a Startup-folder shortcut as suspicious. One product quarantined VMC's exe when the option was changed (BUG-009). If that happens, restore the file and add an exclusion for VMC's folder only if you trust your copy, or leave the option off.
 
 **Export** (bottom of the left column) saves this session's data to a file you choose. Nothing is written unless you click and pick a file, and nothing is uploaded.
 - **Export system history…** (Alt+H) saves up to 300 RAM and commit readings, with no process data.

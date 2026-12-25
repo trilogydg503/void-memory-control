@@ -371,6 +371,8 @@ Project summary · **Status block** (phase, date, last build/test result, what w
 - 2026-11-25: Windows PowerShell's managed UI Automation client sees the common Save dialog's Win32 controls as bare `Pane`s with no Value/Invoke patterns. `ClientSettings.RegisterClientSideProvider*` threw NullReferenceException on this host. Find the Edit (`AutomationId` 1001, class `Edit`) and the Button (1, `Button`) through UIA, then send `WM_SETTEXT` / post `BM_CLICK` to those two HWNDs only (`Save-VmcExport`). That is still not global input. Probe dialogs with a disposable instance, and never print folder listings: the dialog opens on the operator's Documents folder.
 
 - 2026-12-24: Operator directive: push to GitHub with nothing personal in the repo. §1 step 2, §2 and the header changed to match: local history stays private, and `scripts/Publish-Vmc.ps1` publishes checked snapshots. SHAs in the Commit Ledger and docs refer to local commits and do not exist on GitHub.
+- 2026-12-24: BUG-011. WPF's shared XAML type cache is not safe when several STA threads load XAML for the first time together. Mark test classes that load XAML or build WPF controls `[DoNotParallelize]`. Measure an intermittent failure with repeated fresh processes before and after the fix; one green rerun proves nothing.
+- 2026-12-24: BUG-012. The Sandbox guest can have Smart App Control on, which blocks unsigned builds. In Windows PowerShell 5.1, redirected native stderr with `ErrorActionPreference = 'Stop'` ends the block at the first line and hides the cause; use `Continue` around the native call and judge by exit code.
 
 ---
 

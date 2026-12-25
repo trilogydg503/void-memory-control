@@ -12,6 +12,7 @@ namespace VoidMemoryControl.Tests;
 
 /// <summary>Nonvisual WPF DataGrid on a dedicated STA thread (BUG-007). No window is shown.</summary>
 [TestClass]
+[DoNotParallelize] // WPF's shared XAML cache is not safe for parallel first loads (BUG-011).
 public sealed class ProcessSortGlyphTests
 {
     private static readonly DateTimeOffset At = new(2026, 11, 23, 12, 0, 0, TimeSpan.Zero);

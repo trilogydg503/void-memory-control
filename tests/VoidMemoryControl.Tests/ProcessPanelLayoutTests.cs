@@ -13,6 +13,7 @@ namespace VoidMemoryControl.Tests;
 /// table down to its header. Real ProcessPanel XAML, measured off-screen on a dedicated STA thread.
 /// </summary>
 [TestClass]
+[DoNotParallelize] // WPF's shared XAML cache is not safe for parallel first loads (BUG-011).
 public sealed class ProcessPanelLayoutTests
 {
     private const double Width = 760;

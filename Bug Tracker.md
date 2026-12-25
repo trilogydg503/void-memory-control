@@ -1,10 +1,38 @@
 # Bug Tracker — VOID MEMORY CONTROL
 
-Next available: BUG-011
+Next available: BUG-013
 
 ## Open
 
+### BUG-012 — Smart App Control blocks unsigned VMC builds
+- Severity: Medium (VMC does not start on a PC where Smart App Control is on; nothing is damaged)
+- State: BLOCKED (needs a code-signing certificate or an operator decision)
+- Observed: `Test-VmcSandbox.ps1` failed on 2026-12-24. The Sandbox started with networking off, but Windows refused to start `VoidMemoryControl.exe`: "An Application Control policy has blocked this file". The same check passed on 2026-11-25.
+- Expected: VMC starts in the offline Sandbox, and on an ordinary Windows 11 PC.
+- Steps to reproduce: Build Release, then run `.\scripts\Test-VmcSandbox.ps1` on a host whose Sandbox image has Smart App Control on.
+- Environment: Windows Sandbox guest 10.0.26100, networking disabled, unsigned Release build 61d8244.
+- Root cause: Verified. The guest reports Smart App Control state 1 (on), and Code Integrity events 3077 and 3033 name `VoidMemoryControl.exe`. The exe has no signature. Why the guest allowed it in November is unconfirmed; a changed Sandbox image is likely. An earlier theory, that the host's running copy locked the file, was ruled out by the captured error.
+- Files affected: `scripts/sandbox/Invoke-VmcOfflineSmoke.ps1` (diagnostics only). No product code.
+- Patch script: `scripts/patches/0061_keep_sandbox_smoke_errors.py` (the runner lost all but the first error line), `0062_name_sandbox_policy_block.py` (names the policy).
+- Fix commit: none for the block itself. Do not turn Smart App Control off or launch VMC in a way that avoids it.
+- Tests: `.\scripts\Test-VmcSandbox.ps1` → FAIL three times on 2026-12-24 with the same block; the last run logged the policy.
+- Regression status: Failing. Ship gate 6 is pending for v0.2.0.
+
 ## Fixed
+
+### BUG-011 — WPF layout tests fail occasionally when run in parallel
+- Severity: Low (tests only; the app loads its XAML on one UI thread)
+- State: FIXED (2026-12-24)
+- Observed: A Debug run failed 1 of 378 tests: `TallPanel_DetailsHugTheirContent` threw `XamlParseException` / `KeyNotFoundException` ("The given key 'ElementName' was not present in the dictionary") while loading `ProcessPanel`.
+- Expected: The suite gives the same result on every run.
+- Steps to reproduce: Run `ProcessPanelLayoutTests` and `ProcessSortGlyphTests` repeatedly in fresh processes. Before the fix, 1 of 40 runs failed, in a different method with the same error.
+- Environment: Windows 11 x64 build 26300 real host, SDK 10.0.405, build 61d8244.
+- Root cause: The stack ends in WPF's shared type cache (`WpfXamlType.FindKnownMember`). The suite runs methods in parallel, so several STA threads loaded XAML for the first time together. Running these classes serially removes the failure, which supports this cause.
+- Files affected: `tests/VoidMemoryControl.Tests/ProcessPanelLayoutTests.cs`, `tests/VoidMemoryControl.Tests/ProcessSortGlyphTests.cs` (`[DoNotParallelize]`; no assertion changed).
+- Patch script: `scripts/patches/0060_serialize_wpf_control_tests.py`
+- Fix commit: (fill next commit)
+- Tests: The same repeated run after the fix → 200 of 200 passed (at the earlier 1-in-40 rate, about five failures would be expected). Full Debug suite 378 passed, 0 failed, 0 skipped.
+- Regression status: PASS.
 
 ### BUG-010 — Process table collapses to its header while a selected process's trend is shown
 - Severity: Medium (the process list becomes unusable until the window is resized or the selection cleared; no wrong data)
@@ -208,4 +236,6 @@ Next available: BUG-011
 | 2026-11-25 | [P2] insights: add the rapid process growth caution | 9ad18f3 | BUG-010 FIXED → VERIFIED (operator: "table stays now"); 1c039ce SHA recorded | `.\scripts\Test-Vmc.ps1 -SoakSeconds 600 *> log` → Debug and Release 0 warnings/errors, 362 passed, 0 failed, 0 skipped each (22 new growth cases); audit, comparison, smoke incl. table-height check, no endpoints, 600 s soak PASS (PID 24532; WS 228.7–250.4 MiB, last 2.5 min 236 MiB; private 148.1–164.5 MiB, flat ~163 MiB from 450 s; handles 1,693–1,730, no upward trend). Patch 0050 rerun SKIP |
 | 2026-11-25 | [P2] export: add opt-in CSV/JSON export of system history and processes | 0a44552 | none; no new product bug; 9ad18f3 SHA recorded | `.\scripts\Test-Vmc.ps1 -SoakSeconds 90 *> log` → Debug and Release 0 warnings/errors, 378 passed, 0 failed, 0 skipped each (16 new export cases); audit, comparison, smoke incl. export dialogs open + cancel (nothing written) and paths box off, no endpoints, 90 s soak PASS (PID 4248; WS 265.7–274.2 MiB, private 161.9–165.5 MiB, handles 2,060–2,099, flat after the Save dialog loads shell components). `.\scripts\Test-VmcSandbox.ps1` → offline smoke PASS (0 adapters, 0 routes; post-exit clipboard). Smoke tooling took 5 patches (0052–0056): see HANDOFF. Not a product bug, so no BUG ID. Patches 0051–0056 rerun SKIP |
 | 2026-12-24 | [P2] repo: prepare the source for public snapshots | cdd7c64 | none; 0a44552 SHA recorded | `.\scripts\Test-Vmc.ps1 -SkipDesktop *> log` → Debug and Release 0 warnings/errors, 378 passed, 0 failed, 0 skipped each; audit and memory comparison PASS; desktop SKIP (app behavior unchanged). Patch 0057 rerun SKIP |
-| 2026-12-24 | [P2] publish: accept GitHub's own no-reply address | (fill next commit) | none; cdd7c64 SHA recorded | Script and docs only; the 378-test PASS on cdd7c64 stands. Planted-data clone: all planted items BLOCKED. Patch 0058 rerun SKIP |
+| 2026-12-24 | [P2] publish: accept GitHub's own no-reply address | 46e4c59 | none; cdd7c64 SHA recorded | Script and docs only; the 378-test PASS on cdd7c64 stands. Planted-data clone: all planted items BLOCKED. Patch 0058 rerun SKIP |
+| 2026-12-24 | [P2] release: v0.2.0 release candidate | 61d8244 | none | Ship-gate runs follow on this exact commit; results in the next row. Patch 0059 rerun SKIP |
+| 2026-12-24 | [P2] tests: serialize WPF control tests; name the Sandbox policy block (BUG-011, BUG-012) | (fill next commit) | BUG-011 opened → FIXED; BUG-012 opened (BLOCKED); 61d8244 SHA recorded | On 61d8244: Debug 377 passed, 1 failed (BUG-011); Release 378/378, audit, comparison, smoke and 600 s soak PASS (PID 29120; WS 282.7–296.0 MiB, private 162.1–174.9 MiB, level ~170.5 for the last 3 min; handles 2,019–2,093, no upward trend). `.\scripts\Test-VmcSandbox.ps1` → FAIL (BUG-012). After the fix: 200/200 repeated runs; Debug and Release 0 warnings/errors, 378 passed, 0 failed, 0 skipped each; audit, comparison and Release smoke PASS (PID 29844). Patches 0060–0062 rerun SKIP |

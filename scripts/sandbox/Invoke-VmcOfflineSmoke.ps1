@@ -26,10 +26,20 @@ try {
         $runtimes = & 'C:\vmc\dotnet\dotnet.exe' --list-runtimes
         $runtimes | Where-Object { $_ -match 'WindowsDesktop' } | ForEach-Object { "Runtime: $_" }
 
+        # Stderr lines are log text here; the exit code below decides the result (BUG-012).
+        $ErrorActionPreference = 'Continue'
         & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Mta `
             -File 'C:\vmc\scripts\Test-VmcDesktop.ps1' -Executable 'C:\vmc\app\VoidMemoryControl.exe' -ClipboardAfterExit
         $script:exitCode = $LASTEXITCODE
         Write-Output "Desktop smoke exit code: $script:exitCode"
+        if ($script:exitCode -ne 0) {
+            # Read-only: says which guest policy blocked an unsigned build, and never changes it.
+            $policy = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue
+            Write-Output "Smart App Control state (0 off, 1 on, 2 evaluation): $($policy.VerifiedAndReputablePolicyState)"
+            Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 40 -ErrorAction SilentlyContinue |
+                Where-Object { $_.Id -in 3033, 3076, 3077 -and $_.Message -match 'VoidMemoryControl' } | Select-Object -First 3 |
+                ForEach-Object { "Code Integrity event $($_.Id): $($_.Message)" }
+        }
     } *>&1 | Tee-Object -FilePath $log
 } catch {
     "ERROR $($_.Exception.Message)" | Add-Content -LiteralPath $log
