@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Win32 / perf-counter implementations of Core interfaces. Read-only, except Shell/: the opt-in
+       per-user Startup shortcut, written only when the user turns Start with Windows on or off. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoidMemoryControl.Core\VoidMemoryControl.Core.csproj" />
+  </ItemGroup>
+
+</Project>

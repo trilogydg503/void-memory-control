@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Operator-approved 2026-10-16. Microsoft, MIT license. Pinned exact version. -->
+    <PackageReference Include="MSTest" Version="[4.0.2]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VoidMemoryControl.Core\VoidMemoryControl.Core.csproj" />
+    <ProjectReference Include="..\..\src\VoidMemoryControl.Windows\VoidMemoryControl.Windows.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <Using Include="System.IO" />
+    <!-- Exercise the UI-independent view model without loading the WPF application. -->
+    <Compile Include="..\..\src\VoidMemoryControl.App\ViewModels\MainViewModel.cs" Link="Presentation\MainViewModel.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\ViewModels\ProcessTableViewModel.cs" Link="Presentation\ProcessTableViewModel.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Commands\RelayCommand.cs" Link="Presentation\RelayCommand.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Commands\AsyncRelayCommand.cs" Link="Presentation\AsyncRelayCommand.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Services\WpfTextClipboard.cs" Link="Presentation\WpfTextClipboard.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\ViewModels\MemorySummaryViewModel.cs" Link="Presentation\MemorySummaryViewModel.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\ViewModels\StartupViewModel.cs" Link="Presentation\StartupViewModel.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\ViewModels\ExportViewModel.cs" Link="Presentation\ExportViewModel.cs" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Views\ProcessSortGlyphs.cs" Link="Presentation\ProcessSortGlyphs.cs" />
+    <!-- The real process panel layout, measured off-screen by ProcessPanelLayoutTests (BUG-010). -->
+    <Page Include="..\..\src\VoidMemoryControl.App\Views\ProcessPanel.xaml" Link="Presentation\ProcessPanel.xaml" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Views\ProcessPanel.xaml.cs" Link="Presentation\ProcessPanel.xaml.cs" DependentUpon="ProcessPanel.xaml" />
+    <Compile Include="..\..\src\VoidMemoryControl.App\Controls\ProcessTrendChart.cs" Link="Presentation\ProcessTrendChart.cs" />
+  </ItemGroup>
+
+</Project>

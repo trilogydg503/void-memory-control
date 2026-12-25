@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WPF shell: views + view models only. No Win32 calls here. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VoidMemoryControl</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\icon\void-memory-control.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoidMemoryControl.Core\VoidMemoryControl.Core.csproj" />
+    <ProjectReference Include="..\VoidMemoryControl.Windows\VoidMemoryControl.Windows.csproj" />
+  </ItemGroup>
+
+</Project>
